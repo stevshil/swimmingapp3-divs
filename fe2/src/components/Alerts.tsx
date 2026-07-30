@@ -4,16 +4,12 @@ import SAS from './SAS';
 import Southern from './Southern';
 import './Layout.css';
 
-interface AlertsProps {
-    serverURL: string;
-}
-
-const Alerts = ({serverURL}: AlertsProps) => {
+const Alerts = (serverURL: string) => {
     const apiurl = serverURL + "/sewage.json";
 
-    const [alerts, setAlerts] = useState<any[]>([]);
-    const [statusCode, setStatusCode] = useState<number | null>(null);
-    const [lastModified, setLastModified] = useState<string | null>(null);
+    const [alerts, setAlerts] = useState([]);
+    const [statusCode, setStatusCode] = useState(null);
+    const [lastModified, setLastModified] = useState(null);
 
     // ------------------------------------------------------------
     // Parse "DD/MM/YYYY HH:mm:ss GMT" into a Date (local time)
@@ -90,19 +86,19 @@ const Alerts = ({serverURL}: AlertsProps) => {
     // ------------------------------------------------------------
     const noData = statusCode === 200 && alerts.length === 0;
     const hasData = statusCode === 200 && alerts.length > 0;
-    const lastModifiedDate = lastModified ? new Date(lastModified) : null;
 
     // ------------------------------------------------------------
     // Render: No alerts
     // ------------------------------------------------------------
     if (noData) {
+        var lastM = new Date(lastModified)
         return (
             <>
                 <div className='div-table white'>
                     <div className='div-table-row white'>
                         <div className='div-table-col-max white'>
                             <div className='Alert'>&#128169; &ensp; Alerts &ensp; &#128169;</div>
-                            <div>Last updated: {lastModifiedDate ? format(lastModifiedDate, 'dd/MM/yyyy HH:mm') : 'N/A'}</div>
+                            <div>Last updated: {format(lastM, 'dd/MM/yyyy HH:mm')}</div>
                         </div>
                     </div>
                 </div>
@@ -152,6 +148,7 @@ const Alerts = ({serverURL}: AlertsProps) => {
     // Render: Alerts available
     // ------------------------------------------------------------
     if (hasData) {
+        var lastM = new Date(lastModified)
         return (
             <>
                 <div className='div-table white'>
@@ -159,7 +156,7 @@ const Alerts = ({serverURL}: AlertsProps) => {
                         <div className='div-table-col-max white'>
                             <div className='Alert'>&#128169; &ensp; Alerts &ensp; &#128169;</div>
                             {/* <div>Last updated: {format(new Date(), 'dd/MM/yyyy HH:mm')}</div> */}
-                            <div>Last updated: {lastModifiedDate ? format(lastModifiedDate, 'dd/MM/yyyy HH:mm') : 'N/A'}</div>
+                            <div>Last updated: {format(lastM, 'dd/MM/yyyy HH:mm')}</div>
                         </div>
                     </div>
                 </div>
