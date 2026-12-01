@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import {useEffect, useState} from 'react';
 import './Layout.css';
 import sunrise from '../images/sunrise.svg';
 import sunset from '../images/sunset.svg';

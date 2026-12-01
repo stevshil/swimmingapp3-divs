@@ -1,20 +1,30 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import SAS from './SAS';
 import Southern from './Southern';
 import './Layout.css';
 
-const Alerts = (serverURL: string) => {
+interface AlertRecord {
+    activity?: string;
+    Start?: string;
+    End?: string;
+    TotalDuration?: string;
+    Status?: string;
+    ImpactStatus?: string;
+    AffectedOutfalls?: string;
+}
+
+const Alerts = ({ serverURL }: { serverURL: string }) => {
     const apiurl = serverURL + "/sewage.json";
 
-    const [alerts, setAlerts] = useState([]);
-    const [statusCode, setStatusCode] = useState(null);
-    const [lastModified, setLastModified] = useState(null);
+    const [alerts, setAlerts] = useState<AlertRecord[]>([]);
+    const [statusCode, setStatusCode] = useState<number | null>(null);
+    const [lastModified, setLastModified] = useState<string | null>(null);
 
     // ------------------------------------------------------------
     // Parse "DD/MM/YYYY HH:mm:ss GMT" into a Date (local time)
     // ------------------------------------------------------------
-    function parseGMTDate(raw) {
+    function parseGMTDate(raw: string | null | undefined) {
         if (!raw) return null;
 
         const parts = raw.split(" ");
@@ -39,7 +49,7 @@ const Alerts = (serverURL: string) => {
     // ------------------------------------------------------------
     // Time formatting helper (GMT-aware)
     // ------------------------------------------------------------
-    function formatTimeGMTAware(raw) {
+    function formatTimeGMTAware(raw: string | null | undefined) {
         if (!raw) return "N/A";
 
         const parts = raw.split(" ");
@@ -72,7 +82,7 @@ const Alerts = (serverURL: string) => {
                 console.log("Last-Modified:", lm);
 
                 const data = await response.json();
-                setAlerts(data);
+                setAlerts(data?.message === "No spills" ? [] : data);
                 setStatusCode(response.status);
             } catch {
                 setStatusCode(500);
@@ -91,7 +101,7 @@ const Alerts = (serverURL: string) => {
     // Render: No alerts
     // ------------------------------------------------------------
     if (noData) {
-        var lastM = new Date(lastModified)
+        const lastM = lastModified ? new Date(lastModified) : new Date();
         return (
             <>
                 <div className='div-table white'>
@@ -148,7 +158,7 @@ const Alerts = (serverURL: string) => {
     // Render: Alerts available
     // ------------------------------------------------------------
     if (hasData) {
-        var lastM = new Date(lastModified)
+        const lastM = lastModified ? new Date(lastModified) : new Date();
         return (
             <>
                 <div className='div-table white'>
@@ -162,7 +172,7 @@ const Alerts = (serverURL: string) => {
                 </div>
 
                 <div className='div-table'>
-                    {alerts.map((record, index) => {
+                    {alerts.map((record) => {
                         const startRaw = record["Start"];
                         const endRaw = record["End"];
 

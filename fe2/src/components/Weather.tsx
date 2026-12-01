@@ -1,8 +1,9 @@
-import React, {useState, useEffect} from 'react';
+import {useState, useEffect} from 'react';
 import { format, parseISO } from 'date-fns';
 import Sea from './Sea';
 import './Layout.css';
 import './Tables.css';
+import type { WeatherData } from '../types';
 
 interface WeatherProps {
     theHour: number;
@@ -12,50 +13,28 @@ interface WeatherProps {
 
 const Weather = ({theHour,theDay,serverURL}: WeatherProps) => {
 
-    let found = 0;
-
     const apiurl = serverURL + '/weather';
     console.log("APIURL: "+apiurl);
 
-    const [weather, setWeather] = useState([]);
-    const [timeData, setTimeData] = useState([]);
-    // const [found, setFound] = useState(0);
+    const [weather, setWeather] = useState<WeatherData | null>(null);
     useEffect(() => {
         async function getData() {
             try {
-                let response = await fetch(apiurl);
-                let data = await response.json();
+                const response = await fetch(apiurl);
+                const data = await response.json();
                 setWeather(data);
-            } catch {
-                
+            } catch (error) {
+                console.error("Failed to load weather data:", error);
             }
         };
 
-        async function getTime() {
-            try {
-                let response = await fetch(apiurl+'/');
-                let time_data = await response.json();
-                setTimeData(time_data);
-            } catch {
-
-            }
-        }
-
         getData();
-    }, [timeData,apiurl]);
+    }, [apiurl]);
 
-    if (!weather.current) {
-        found = 0;
-        console.log("Data not found "+found)
-    } else {
-        // console.log("Data found")
-        console.log("Found: "+found)
-        console.log(weather)
-        // setFound(1);
-        found = 1;
+    if (!weather?.current || !weather.forecast) {
+        return <h3>Waiting for weather data</h3>;
     }
 
-    if ( found === 1 ) {
     return (
     <>
         <div className='div-table white'>
@@ -95,10 +74,10 @@ const Weather = ({theHour,theDay,serverURL}: WeatherProps) => {
                 </div>
                 <div className='div-table-col rain alignright'>
                     Rain: {weather.forecast.forecastday[theDay].hour[theHour].precip_mm} mm<br/>
-                    Rain Now: {parseInt(weather.forecast.forecastday[theDay].hour[theHour].chance_of_rain) < 10 ? (weather.forecast.forecastday[theDay].hour[theHour].chance_of_rain).toFixed(0)+" %" : (weather.forecast.forecastday[theDay].hour[theHour].chance_of_rain).toFixed(0)+"%" }<br/>
-                    Snow Now: {parseInt(weather.forecast.forecastday[theDay].hour[theHour].chance_of_snow) < 10 ? (weather.forecast.forecastday[theDay].hour[theHour].chance_of_snow).toFixed(0)+" %" : (weather.forecast.forecastday[theDay].hour[theHour].chance_of_snow).toFixed(0)+"%" }<br/>
-                    Rain Today: {parseInt(weather.forecast.forecastday[theDay].day.daily_chance_of_rain) < 10 ? (weather.forecast.forecastday[theDay].day.daily_chance_of_rain).toFixed(0)+" %" : (weather.forecast.forecastday[theDay].day.daily_chance_of_rain).toFixed(0)+"%"}<br/>
-                    Snow Today: {parseInt(weather.forecast.forecastday[theDay].day.daily_chance_of_snow) < 10 ? (weather.forecast.forecastday[theDay].day.daily_chance_of_snow).toFixed(0)+" %" : (weather.forecast.forecastday[theDay].day.daily_chance_of_snow).toFixed(0)+"%"}
+                    Rain Now: {weather.forecast.forecastday[theDay].hour[theHour].chance_of_rain < 10 ? weather.forecast.forecastday[theDay].hour[theHour].chance_of_rain.toFixed(0)+" %" : weather.forecast.forecastday[theDay].hour[theHour].chance_of_rain.toFixed(0)+"%"}<br/>
+                    Snow Now: {weather.forecast.forecastday[theDay].hour[theHour].chance_of_snow < 10 ? weather.forecast.forecastday[theDay].hour[theHour].chance_of_snow.toFixed(0)+" %" : weather.forecast.forecastday[theDay].hour[theHour].chance_of_snow.toFixed(0)+"%"}<br/>
+                    Rain Today: {weather.forecast.forecastday[theDay].day.daily_chance_of_rain < 10 ? weather.forecast.forecastday[theDay].day.daily_chance_of_rain.toFixed(0)+" %" : weather.forecast.forecastday[theDay].day.daily_chance_of_rain.toFixed(0)+"%"}<br/>
+                    Snow Today: {weather.forecast.forecastday[theDay].day.daily_chance_of_snow < 10 ? weather.forecast.forecastday[theDay].day.daily_chance_of_snow.toFixed(0)+" %" : weather.forecast.forecastday[theDay].day.daily_chance_of_snow.toFixed(0)+"%"}
                 </div>
             </div>
         </div>
@@ -137,13 +116,7 @@ const Weather = ({theHour,theDay,serverURL}: WeatherProps) => {
             </div>
         </div>
     </>
-    )
-    }
-    if ( found === 0 ) {
-        return (
-            <h3>Waiting for weather data</h3>
-        )
-    }
+    );
 };
 
 export default Weather;

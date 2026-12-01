@@ -1,4 +1,4 @@
-import React, {Component} from 'react';
+import {Component} from 'react';
 import './Layout.css';
 
 class Southern extends Component {
@@ -9,7 +9,7 @@ class Southern extends Component {
         
         return (
             <>
-                <div align='center' id="sas">
+                <div style={{ textAlign: 'center' }} id="sas">
                     <button className="threeD-button" onClick={() => window.open(url)}>Southern Water</button>
                 </div>
             </>

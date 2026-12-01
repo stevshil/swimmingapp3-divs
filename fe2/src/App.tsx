@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import { format } from 'date-fns';
 import './App.css';
 import Header from './components/Header';
