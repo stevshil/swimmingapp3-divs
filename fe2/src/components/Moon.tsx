@@ -1,6 +1,4 @@
 import {useEffect, useState} from 'react';
-import moonrise from '../images/moonrise.svg';
-import moonset from '../images/moonset.svg';
 import './Layout.css';
 import type { WeatherData } from '../types';
 
@@ -60,7 +58,11 @@ const Moon = ({theDay,serverURL}: MoonProps) => {
 
     pic_phase = pic_phase.trimRight();
     moonpic = moonpic + pic_phase + moonLumSuffix;
-    console.log("MOONPIC: "+moonpic)
+    console.log("MOONPIC: "+moonpic);
+
+    const moonrise = import.meta.env.BASE_URL+"/images/moonrise.svg";
+    const moonset = import.meta.env.BASE_URL+"/images/moonset.svg";
+
 
     return (
         <>

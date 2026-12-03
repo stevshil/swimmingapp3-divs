@@ -1,8 +1,5 @@
 import {useEffect, useState} from 'react';
 import './Layout.css';
-import sunrise from '../images/sunrise.svg';
-import sunset from '../images/sunset.svg';
-import sunfull from '../images/sun.svg';
 
 interface SunProps {
     theDay: number;
@@ -44,6 +41,10 @@ const Sun = ({ theDay, serverURL }: SunProps) => {
     if (!dayForecast) {
         return <h3>Waiting for sun data</h3>;
     }
+
+    const sunrise = import.meta.env.BASE_URL+"/images/sunrise.svg";
+    const sunset = import.meta.env.BASE_URL+"/images/sunset.svg";
+    const sunfull = import.meta.env.BASE_URL+"/images/sun.svg";
 
     return (
         <div className='div-table sun'>
