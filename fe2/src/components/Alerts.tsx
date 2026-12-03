@@ -12,6 +12,7 @@ interface AlertRecord {
     Status?: string;
     ImpactStatus?: string;
     AffectedOutfalls?: string;
+    BathingWater?: string;
 }
 
 const Alerts = ({ serverURL }: { serverURL: string }) => {
@@ -159,6 +160,24 @@ const Alerts = ({ serverURL }: { serverURL: string }) => {
     // ------------------------------------------------------------
     if (hasData) {
         const lastM = lastModified ? new Date(lastModified) : new Date();
+        const groupedAlerts = new Map<string, { record: AlertRecord; bathingWaterSites: Set<string> }>();
+
+        alerts.forEach((record, index) => {
+            const outfall = record.AffectedOutfalls?.trim();
+            const key = outfall ? outfall.toLowerCase() : `missing-outfall-${index}`;
+            const existing = groupedAlerts.get(key);
+            const bathingWaterSites = record.BathingWater?.split(",").map((site) => site.trim()).filter(Boolean) ?? [];
+
+            if (existing) {
+                bathingWaterSites.forEach((site) => existing.bathingWaterSites.add(site));
+            } else {
+                groupedAlerts.set(key, {
+                    record,
+                    bathingWaterSites: new Set(bathingWaterSites),
+                });
+            }
+        });
+
         return (
             <>
                 <div className='div-table white'>
@@ -172,7 +191,7 @@ const Alerts = ({ serverURL }: { serverURL: string }) => {
                 </div>
 
                 <div className='div-table'>
-                    {alerts.map((record) => {
+                    {[...groupedAlerts.values()].map(({ record, bathingWaterSites }) => {
                         const startRaw = record["Start"];
                         const endRaw = record["End"];
 
@@ -200,6 +219,10 @@ const Alerts = ({ serverURL }: { serverURL: string }) => {
                                 const endDateFormatted = format(endDateObj, "dd/MM/yyyy");
                                 dateDisplay = `${startDay} - ${endDateFormatted}`;
                             }
+                        } else if (startDateObj) {
+                            const startDay = format(startDateObj, "dd/MM/yy");
+                            const endDate = "On going";
+                            dateDisplay = `${startDay} - ${endDate}`
                         }
 
                         return (
@@ -213,6 +236,7 @@ const Alerts = ({ serverURL }: { serverURL: string }) => {
                                     <tr><td className='div-table-col-left'>Status</td><td className='div-table-col-right'>{record["Status"]}</td></tr>
                                     <tr><td className='div-table-col-left'>Impact</td><td className='div-table-col-right'>{record["ImpactStatus"]}</td></tr>
                                     <tr><td className='div-table-col-left'>Outlet(s)</td><td className='div-table-col-right'><span className="outlet">{record["AffectedOutfalls"]}</span></td></tr>
+                                    <tr><td className='div-table-col-left'>Bathing Site(s)</td><td className='div-table-col-right'><span className="outlet">{[...bathingWaterSites].join(", ")}</span></td></tr>
                                 </tbody>
                             </table>
                             <hr />

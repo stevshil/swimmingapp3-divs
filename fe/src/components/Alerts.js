@@ -203,6 +203,7 @@ const Alerts = () => {
                                     <tr><td className='div-table-col-left'>Status</td><td className='div-table-col-right'>{record["Status"]}</td></tr>
                                     <tr><td className='div-table-col-left'>Impact</td><td className='div-table-col-right'>{record["ImpactStatus"]}</td></tr>
                                     <tr><td className='div-table-col-left'>Outlet(s)</td><td className='div-table-col-right'><span className="outlet">{record["AffectedOutfalls"]}</span></td></tr>
+                                    <tr><td className='div-table-col-left'>Bathing Site(s)</td><td className='div-table-col-right'><span className="outlet">{record["BathingWater"]}</span></td></tr>
                                 </tbody>
                             </table>
                             <hr />
