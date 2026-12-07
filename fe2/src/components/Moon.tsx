@@ -46,17 +46,17 @@ const Moon = ({theDay,serverURL}: MoonProps) => {
     }
     if (pic_phase.includes("full")) {
         pic_phase = "full";
-        moonLumSuffix = "";
+        moonLumSuffix = "Z.jpg";
     } else if (pic_phase.includes("new")) {
         pic_phase = "new";
-        moonLumSuffix = "";
+        moonLumSuffix = "Z.jpg";
     } else if (pic_phase.includes("last q")) {
         pic_phase = "waning";
     } else if (pic_phase.includes("first q")) {
         pic_phase = "waxing";
     }
 
-    pic_phase = pic_phase.trimRight();
+    pic_phase = pic_phase.trimEnd();
     moonpic = moonpic + pic_phase + moonLumSuffix;
     console.log("MOONPIC: "+moonpic);
 

@@ -1,18 +1,19 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useState, useRef} from 'react';
 import { format } from 'date-fns';
 import './App.css';
 import Header from './components/Header';
 import Weather from './components/Weather';
 import Tide from './components/Tide';
 import Alerts from './components/Alerts';
-// import SAS from './components/SAS';
-// import Southern from './components/Southern';
 import Moon from './components/Moon';
 import Sun from './components/Sun';
 import './components/Tables.css';
-import plus from './images/plus3.png';
-import minus from './images/minus.png';
-import now from './images/Now2.webp';
+import plus from './images/up.png';
+import minus from './images/down.png';
+import now from './images/now.png';
+import help from './images/help.png';
+import SAS from './components/SAS';
+import Southern from './components/Southern';
 
 // App currently only deals with 3 day
 
@@ -31,6 +32,8 @@ function isRuntimeConfig(value: unknown): value is RuntimeConfig {
 }
 
 const App = () => {
+
+  const disclaimerDialog = useRef<HTMLDialogElement>(null);
 
   function setAllDatesNow() {
     setHour(today.getHours());
@@ -120,15 +123,30 @@ const App = () => {
         </header>
         <Header />
         <div className="main-row">
-        <div className="controls">
-            <h4>Change Hour</h4>
-            <img src={plus} onClick={() => setHour(hour+1)} alt="Plus" width="75%" />
-            <br/>
-            <img src={now} onClick={() => setAllDatesNow()} alt="Now" width="75%" />
-            <br/>
-            <img src={minus} onClick={() => setHour(hour-1)} alt="Minus" width="75%" />
-            <br/>
-            &nbsp;
+            <div className="controls">
+              <h4>Change Hour</h4>
+              <img src={plus} onClick={() => setHour(hour+1)} alt="Plus" width="75%" />
+              <br/>
+              <img src={now} onClick={() => setAllDatesNow()} alt="Now" width="75%" />
+              <br/>
+              <img src={minus} onClick={() => setHour(hour-1)} alt="Minus" width="75%" />
+              <br/>
+              &nbsp;
+              <button type="button" className="help-button" aria-label="Show disclaimer" onClick={() => disclaimerDialog.current?.showModal()}>
+                <img src={help} alt="" width="75%" />
+              </button>
+
+              <dialog ref={disclaimerDialog} aria-labelledby="disclaimer-title">
+                <h2 id="disclaimer-title">Disclaimer</h2>
+                <p>
+                  This application is for information only.<br/>
+                  The information supplied is best effort.<br/>
+                  Please check the sewage status links;<br/><br/>
+                  <Southern /><br/>
+                  <SAS />
+                </p>
+                <button type="button" onClick={() => disclaimerDialog.current?.close()}>Close</button>
+              </dialog>
             </div>
           <div>
             <Weather theHour={hour} theDay={theDay} serverURL={import.meta.env.VITE_SERVER_API_URL} />
